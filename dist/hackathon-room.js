@@ -96,6 +96,7 @@ const hallStructures = hallBlocks.map(([px, py, pw, ph]) => [...hallLocal(px + p
 
 // People shown walking or sitting on the map. Click a figure to see their name.
 // These are SAMPLE names: replace them with real attendees (with their consent) before publishing.
+// quip (optional): a line of their own; otherwise they get one from `quips` below.
 // where: 'stage-speaker' | 'hackathon-seat' | 'hackathon-walk' | 'stage-seat' | 'registration-crew' | 'registration-queue'
 //        'catering' | 'food-trucks' | 'vip-catering' | 'hall-loop' | 'hall-aisle' | 'path:<walkPaths id>'
 const people = [
@@ -178,6 +179,74 @@ const people = [
   { first: 'Liezl', last: 'Joubert', role: 'Main-stage audience', where: 'stage-seat' }
 ];
 
+// Easter-egg lines shown as a speech bubble when someone clicks a person, keyed by `where`.
+// People in the same spot take the lines in turn. Give a person `quip: '...'` in `people` to override.
+const quips = {
+  'stage-speaker': ["Slides by Image Generation, jokes by General Advanced, nerves all mine."],
+  'stage-seat': [
+    "Missed the keynote? Ask Sasol News on ai.sasol.com what happened.",
+    "The speaker said 'agentic' eleven times. I'm counting.",
+    "I'm taking notes. Well, Translate is taking them in Sesotho for my gran.",
+    "Is my mic on? Wait, I'm in the audience.",
+    "After this talk I'm trying the Reliability Copilot. My pump has questions."
+  ],
+  'hackathon-seat': [
+    "Have you tried the agents on ai.sasol.com? We used three before lunch.",
+    "Our demo works. Please don't click anything.",
+    "Deep Research did our market study. We did the snacks.",
+    "We asked the draw.io agent for an architecture diagram. It looks smarter than our code.",
+    "Works on my machine. Shipping my machine."
+  ],
+  'hackathon-walk': [
+    "Stuck on data? Ask SQL Data in plain English. It speaks fluent SELECT.",
+    "Mentor tip: try an agent on ai.sasol.com before you build one from scratch."
+  ],
+  'registration-crew': [
+    "Not on the list? People Finder will find you. And your manager.",
+    "Lanyard, wristband, Wi-Fi password. The Wi-Fi password is not 'password'."
+  ],
+  'registration-queue': [
+    "I came for the AI. I stayed for the lanyard.",
+    "The Outlook agent found the invite I swear I never got.",
+    "Queue estimate from the Analyst agent: two more coffees."
+  ],
+  catering: [
+    "The SDS agent tells you if a chemical is hazardous. The curry is your call.",
+    "Third plate. For research purposes.",
+    "I asked Translate for 'seconds, please' in five languages. Just in case."
+  ],
+  'food-trucks': [
+    "Queue time 25 minutes. Process Data could trend it if someone tagged the queue in PI.",
+    "Web Search says this truck has the best boerie roll in Sasolburg. Verifying.",
+    "I'm doing root-cause analysis on why the queue isn't moving.",
+    "Safety first. Even with a hot chip."
+  ],
+  'vip-catering': [
+    "Visit our stand, or ask SharePoint Knowledge. It has already read our brochure.",
+    "Exhibitor rule one: never stand between an engineer and free coffee."
+  ],
+  'hall-loop': [
+    "Every stand has a demo. Every demo has an 'it worked this morning'.",
+    "Collected six pens, two stickers and one great idea.",
+    "Lost? Pilot can find anything. Except the exit."
+  ],
+  'hall-aisle': [
+    "Taking a seat. Asking General Advanced to summarise the hall for me.",
+    "The Email Assistant is drafting my 'I was at AI Indaba' email."
+  ],
+  default: [
+    "Have you tried an agent on ai.sasol.com today?",
+    "It's not DNS. It's never DNS. It was DNS.",
+    "Legacy infrastructure ahead. Do not unplug.",
+    "Your access request is awaiting approval.",
+    "Loading SAP... please make yourself comfortable.",
+    "Safety first. Even in the metaverse.",
+    "I'd tell you a Teams joke, but you're on mute.",
+    "P&ID not found. AI is improvising.",
+    "Walking meeting. The Shift Handover agent will catch me up."
+  ]
+};
+
 // Walking routes (scene units, north = -z). loop: true = walk round in a circuit; otherwise walk back and forth.
 // spread: how far walkers may drift sideways from the line (default 1; keep small in narrow aisles).
 const walkPaths = {
@@ -210,39 +279,47 @@ const HACK_ROLES = [
 
 const hackTeams = [
   { id: 'catalyst', name: 'SB-01 · Logistics Assistant', project: 'AI Logistics Performance Assistant for Dispatch and Turnaround-Time Management', description: 'SB-01 with NTT Data: an AI assistant that tracks dispatch performance and helps manage turnaround time.', color: 0x66c5ce, prototype: 'pump',
+    quips: ['VMS Operations knows exactly where our ship is. Nobody knows where our charger is.', 'Turnaround time on our dispatch: improving. Turnaround time on the coffee queue: not our scope.', 'We asked SQL Data for last month\'s dispatch numbers. In plain English. It answered in a table.'],
     members: ['Phello Ndaba', 'Shyline Mketshane', 'Mohamed September', 'Lebogang Maubane', 'Hans Coetzee', 'Cabangile', 'Jermaine'] },
   { id: 'safesite', name: 'SB-02 · Packaging Quality', project: 'AI-Enabled Packaging Quality Inspection', description: 'SB-02: merging quality control into the packaging process with AI inspection.', color: 0xf2e34a, prototype: 'camera',
+    quips: ['Our AI inspected the lunch packs. Two failed quality control.', 'Tip: the SDS agent on ai.sasol.com tells you what\'s in the chemical. Not what\'s in the sandwich.'],
     members: ['Niel Steenberg', 'Haydn Jones', 'Johanke Van Schalkwyk', 'Andile', 'Sfiso', 'Lerato'] },
   { id: 'docwise', name: 'SB-03 · Supply Chain DSS', project: 'Supply Chain Product and Service AI DSS', description: 'SB-03: an AI decision support system (DSS) for supply chain products and services.', color: 0x8b4fd8, prototype: 'docs',
+    quips: ['Celonis Material Recommendation found the part in five seconds. The approval form took five days.', 'Our decision support system\'s first decision: more coffee.'],
     members: ['Tumisane Mpholo', 'Sboniso Ntuli', 'Alletta Nhlapho', 'Boitumelo Falatsi'] },
   { id: 'greenloop', name: 'SB-04 · Trade Mark Agent', project: 'AI-Enabled Trade Mark Clearance and Portfolio-Watching Agent', description: 'SB-04: an AI agent that checks trade mark clearance and watches the trade mark portfolio.', color: 0x6fbf73, prototype: 'plant',
+    quips: ['We tried to trade-mark the word \'Hackathon\'. Our agent said no.', 'Our agent watches the trade mark portfolio. We watch the clock.'],
     members: ['Ayesha Wepener', 'Basie Nene', 'Noah Mamyala', 'Kgothatso'] },
   { id: 'flowstate', name: 'SB-05 · Knowledge System', project: 'AI-Powered Industrial Knowledge System', description: 'SB-05: an AI-powered system that makes industrial knowledge easy to find and use.', color: 0xe8892c, prototype: 'calendar',
+    quips: ['Team of one: developer, tester, scrum master and demo presenter. Stand-ups are very short.'],
     members: ['Thandokuhle'] },
   { id: 'talentai', name: 'SB-06 · Root Cause Engine', project: 'Autonomous Root Cause Intelligence Engine', description: 'SB-06: an autonomous engine that finds the root cause of plant and process problems.', color: 0xf22cc2, prototype: 'chart',
+    quips: ['Root cause of our last bug: Friday afternoon.'],
     members: ['Vuyolwethu'] },
 ];
 
 // Mentors walk between the tables; crew stand at the whiteboards and coffee station.
+// quip: the line shown as a speech bubble when someone clicks the person (easter egg). Teams use quips: [...],
+// handed out to the members in turn.
 // where: 'walk:outer' | 'walk:middle' | 'walk:west' | 'walk:east' | 'whiteboard-1' | 'whiteboard-2' | 'coffee'
 const hackCrew = [
-  { name: 'Palesa Nkosi', role: 'Hackathon mentor', where: 'walk:outer' },
-  { name: 'Elize Chauke', role: 'Hackathon mentor', where: 'walk:outer' },
-  { name: 'Yolanda Venter', role: 'AI mentor', where: 'walk:middle' },
-  { name: 'Reabetswe Pillay', role: 'Cloud mentor', where: 'walk:west' },
-  { name: 'Refilwe Mthembu', role: 'Data mentor', where: 'walk:east' },
-  { name: 'Kabelo du Plessis', role: 'Hackathon mentor', where: 'walk:middle' },
-  { name: 'Thabo Mokoena', role: 'Facilitator', where: 'whiteboard-1' },
-  { name: 'Dineo Mofokeng', role: 'Design coach', where: 'whiteboard-2' },
-  { name: 'Tumelo Steyn', role: 'Event crew', where: 'coffee' },
+  { name: 'Palesa Nkosi', role: 'Hackathon mentor', where: 'walk:outer', quip: 'Stuck? Ask Pilot (the Investigator agent). It digs through SharePoint, SQL and PI so you don\'t have to.' },
+  { name: 'Elize Chauke', role: 'Hackathon mentor', where: 'walk:outer', quip: 'Need an architecture diagram in four minutes? The draw.io agent does it in forty seconds.' },
+  { name: 'Yolanda Venter', role: 'AI mentor', where: 'walk:middle', quip: 'Before you build an agent, try one. There are dozens waiting for you on ai.sasol.com.' },
+  { name: 'Reabetswe Pillay', role: 'Cloud mentor', where: 'walk:west', quip: 'It\'s not DNS. It\'s never DNS. Ask the Dev Assistant why your pipeline is red.' },
+  { name: 'Refilwe Mthembu', role: 'Data mentor', where: 'walk:east', quip: 'Don\'t write that SQL. Ask SQL Data in plain English, then pretend you wrote it.' },
+  { name: 'Kabelo du Plessis', role: 'Hackathon mentor', where: 'walk:middle', quip: 'Pitch at three? Deep Research reads the internet while you read the room.' },
+  { name: 'Thabo Mokoena', role: 'Facilitator', where: 'whiteboard-1', quip: 'The agenda changed again. The Shift Handover agent would have warned you.' },
+  { name: 'Dineo Mofokeng', role: 'Design coach', where: 'whiteboard-2', quip: 'Slides too plain? Try Image Generation. Slides too long? Try Video Generation.' },
+  { name: 'Tumelo Steyn', role: 'Event crew', where: 'coffee', quip: 'Psst... get three months of GitHub Copilot and we will help you build your AI dream. Find Marnus to find out if you are the first person to win this prize. Only valid on the day of AI Indaba.' },
 ];
 
 // Judges sit at the judges' table at the front (south) of the room and score the solutions.
 // Replace these with the real judges' names.
 const hackJudges = [
-  { name: 'Judge 1', role: 'Judge' },
-  { name: 'Judge 2', role: 'Judge' },
-  { name: 'Judge 3', role: 'Judge' },
+  { name: 'Judge 1', role: 'Judge', quip: 'I used Compare Documents on your two slide decks. I know which one is newer.' },
+  { name: 'Judge 2', role: 'Judge', quip: 'Bonus points if your agent says \'I don\'t know\' instead of making it up.' },
+  { name: 'Judge 3', role: 'Judge', quip: 'NIA screens innovation ideas on ai.sasol.com. I hear she\'s stricter than me.' },
 ];
 
 /* Sasol AI Indaba 2.0 - 3D hackathon room.
@@ -302,7 +379,7 @@ const roomCss = `
 `;
 
 const css = `
-:host{display:block;position:relative;min-height:560px;color:#f8fbff;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--panel:rgba(13,19,36,.9);--line:rgba(255,255,255,.12)}*{box-sizing:border-box}.shell{position:relative;width:100%;height:100%;min-height:inherit;overflow:hidden;border-radius:18px;background:linear-gradient(90deg,rgba(0,16,34,.35) 0%,rgba(0,16,34,0) 55%),linear-gradient(0deg,rgba(0,16,34,.6) 0%,rgba(0,16,34,0) 25%),url('${BACKGROUND_IMAGE}') right center/cover no-repeat,#001022;isolation:isolate}canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}.label-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none}.map-label{position:absolute;z-index:2;max-width:none;padding:6px 10px;border:1px solid rgba(116,214,222,.55);border-radius:7px;color:#fff;background:rgba(9,15,29,.82);box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:14px;font-weight:800;line-height:1.15;text-align:center;white-space:nowrap;transform:translate(-50%,-50%);transform-origin:center}.map-label.booth{min-width:20px;padding:3px 7px;border-radius:999px;color:#172037;background:#fff;font-size:9px;border-color:rgba(31,79,135,.5)}.map-label.hidden{display:none}.map-label.person{z-index:3;padding:6px 11px;border-color:#74d6de;border-radius:999px;background:rgba(0,22,45,.94);font-size:13px;pointer-events:none}.map-label.person small{display:block;margin-top:2px;color:#9fd9df;font-size:10px;font-weight:600}.brand{position:absolute;top:18px;left:18px;z-index:5;pointer-events:none;max-width:min(470px,calc(100% - 36px))}.eyebrow{display:flex;align-items:center;gap:8px;color:#74d6de;font-size:11px;line-height:1;letter-spacing:.15em;font-weight:800;text-transform:uppercase}.eyebrow:before{content:"";width:26px;height:3px;border-radius:3px;background:linear-gradient(90deg,#6bcbd3,#f22cc2)}h1{margin:8px 0 2px;font-size:clamp(19px,2.5vw,31px);line-height:1.05;letter-spacing:-.035em;text-shadow:0 2px 18px #050811}.subtitle{margin:0;color:#aab7cd;font-size:12px}.toolbar{position:absolute;z-index:6;left:18px;top:106px;width:min(305px,calc(100% - 36px));padding:12px;border:1px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 16px 45px rgba(0,0,0,.25);backdrop-filter:blur(16px)}label{display:block;margin:0 0 7px;color:#9daac0;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}select{width:100%;min-height:42px;padding:0 38px 0 12px;color:#f7f9ff;border:1px solid rgba(255,255,255,.13);border-radius:10px;background:#151d32;font:600 13px inherit;outline:none}select:focus-visible,button:focus-visible{outline:2px solid #74d6de;outline-offset:2px}.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}button{min-height:36px;padding:7px 8px;border:1px solid rgba(255,255,255,.11);border-radius:9px;color:#dce5f4;background:rgba(255,255,255,.055);font:700 11px inherit;cursor:pointer;transition:background .16s,border-color .16s,transform .16s}button:hover{background:rgba(102,197,206,.14);border-color:rgba(102,197,206,.5);transform:translateY(-1px)}.details{position:absolute;z-index:6;right:18px;bottom:18px;width:min(345px,calc(100% - 36px));padding:17px 18px 16px;border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:0 18px 55px rgba(0,0,0,.3);backdrop-filter:blur(16px)}.detail-tag{display:inline-flex;align-items:center;min-height:23px;padding:0 9px;border-radius:999px;color:#0b1020;background:#74d6de;font-size:10px;line-height:1;font-weight:900;letter-spacing:.09em;text-transform:uppercase}.detail-title{margin:10px 0 5px;font-size:20px;line-height:1.12;letter-spacing:-.025em}.detail-copy{margin:0;color:#b7c3d6;font-size:12px;line-height:1.55}.hint{position:absolute;z-index:5;left:18px;bottom:18px;padding:9px 12px;border:1px solid var(--line);border-radius:999px;color:#aab7ca;background:rgba(9,14,27,.76);font-size:10px;backdrop-filter:blur(10px);pointer-events:none}.status{position:absolute;z-index:5;right:18px;top:18px;padding:8px 11px;border:1px solid var(--line);border-radius:999px;color:#aeb9ca;background:rgba(9,14,27,.72);font-size:10px;letter-spacing:.04em;pointer-events:none}.status b{color:#7adce3}.north{position:absolute;z-index:5;right:20px;top:60px;width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;color:#eff5ff;background:rgba(9,14,27,.68);font-size:10px;font-weight:900;pointer-events:none}.north:after{content:"";position:absolute;top:5px;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:8px solid #f22cc2}@media(max-width:760px){.shell{border-radius:0}.brand{top:12px;left:12px}.toolbar{top:86px;left:12px;width:calc(100% - 24px);padding:9px}.presets{grid-template-columns:repeat(5,1fr)}.presets button{min-height:32px;padding:4px 2px;font-size:9px}.details{right:12px;bottom:12px;width:calc(100% - 24px);padding:12px 14px}.detail-title{font-size:17px}.hint,.status,.north{display:none}}
+:host{display:block;position:relative;min-height:560px;color:#f8fbff;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--panel:rgba(13,19,36,.9);--line:rgba(255,255,255,.12)}*{box-sizing:border-box}.shell{position:relative;width:100%;height:100%;min-height:inherit;overflow:hidden;border-radius:18px;background:linear-gradient(90deg,rgba(0,16,34,.35) 0%,rgba(0,16,34,0) 55%),linear-gradient(0deg,rgba(0,16,34,.6) 0%,rgba(0,16,34,0) 25%),url('${BACKGROUND_IMAGE}') right center/cover no-repeat,#001022;isolation:isolate}canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}.label-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none}.map-label{position:absolute;z-index:2;max-width:none;padding:6px 10px;border:1px solid rgba(116,214,222,.55);border-radius:7px;color:#fff;background:rgba(9,15,29,.82);box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:14px;font-weight:800;line-height:1.15;text-align:center;white-space:nowrap;transform:translate(-50%,-50%);transform-origin:center}.map-label.booth{min-width:20px;padding:3px 7px;border-radius:999px;color:#172037;background:#fff;font-size:9px;border-color:rgba(31,79,135,.5)}.map-label.hidden{display:none}.map-label.person{z-index:3;padding:6px 11px;border-color:#74d6de;border-radius:999px;background:rgba(0,22,45,.94);font-size:13px;pointer-events:none}.map-label.person small{display:block;margin-top:2px;color:#9fd9df;font-size:10px;font-weight:600}.brand{position:absolute;top:18px;left:18px;z-index:5;pointer-events:none;max-width:min(470px,calc(100% - 36px))}.eyebrow{display:flex;align-items:center;gap:8px;color:#74d6de;font-size:11px;line-height:1;letter-spacing:.15em;font-weight:800;text-transform:uppercase}.eyebrow:before{content:"";width:26px;height:3px;border-radius:3px;background:linear-gradient(90deg,#6bcbd3,#f22cc2)}h1{margin:8px 0 2px;font-size:clamp(19px,2.5vw,31px);line-height:1.05;letter-spacing:-.035em;text-shadow:0 2px 18px #050811}.subtitle{margin:0;color:#aab7cd;font-size:12px}.toolbar{position:absolute;z-index:6;left:18px;top:106px;width:min(305px,calc(100% - 36px));padding:12px;border:1px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 16px 45px rgba(0,0,0,.25);backdrop-filter:blur(16px)}label{display:block;margin:0 0 7px;color:#9daac0;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}select{width:100%;min-height:42px;padding:0 38px 0 12px;color:#f7f9ff;border:1px solid rgba(255,255,255,.13);border-radius:10px;background:#151d32;font:600 13px inherit;outline:none}select:focus-visible,button:focus-visible{outline:2px solid #74d6de;outline-offset:2px}.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}button{min-height:36px;padding:7px 8px;border:1px solid rgba(255,255,255,.11);border-radius:9px;color:#dce5f4;background:rgba(255,255,255,.055);font:700 11px inherit;cursor:pointer;transition:background .16s,border-color .16s,transform .16s}button:hover{background:rgba(102,197,206,.14);border-color:rgba(102,197,206,.5);transform:translateY(-1px)}.details{position:absolute;z-index:6;right:18px;bottom:18px;width:min(345px,calc(100% - 36px));padding:17px 18px 16px;border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:0 18px 55px rgba(0,0,0,.3);backdrop-filter:blur(16px)}.detail-tag{display:inline-flex;align-items:center;min-height:23px;padding:0 9px;border-radius:999px;color:#0b1020;background:#74d6de;font-size:10px;line-height:1;font-weight:900;letter-spacing:.09em;text-transform:uppercase}.detail-title{margin:10px 0 5px;font-size:20px;line-height:1.12;letter-spacing:-.025em}.detail-copy{margin:0;color:#b7c3d6;font-size:12px;line-height:1.55}.detail-quip{position:relative;margin:12px 0 0;padding:9px 12px;border:1px solid rgba(116,214,222,.45);border-radius:12px 12px 12px 3px;background:rgba(116,214,222,.12);color:#eaf8fa;font-size:12.5px;font-style:italic;line-height:1.5}.detail-quip::before{content:'“'}.detail-quip::after{content:'”'}.hint{position:absolute;z-index:5;left:18px;bottom:18px;padding:9px 12px;border:1px solid var(--line);border-radius:999px;color:#aab7ca;background:rgba(9,14,27,.76);font-size:10px;backdrop-filter:blur(10px);pointer-events:none}.status{position:absolute;z-index:5;right:18px;top:18px;padding:8px 11px;border:1px solid var(--line);border-radius:999px;color:#aeb9ca;background:rgba(9,14,27,.72);font-size:10px;letter-spacing:.04em;pointer-events:none}.status b{color:#7adce3}.north{position:absolute;z-index:5;right:20px;top:60px;width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;color:#eff5ff;background:rgba(9,14,27,.68);font-size:10px;font-weight:900;pointer-events:none}.north:after{content:"";position:absolute;top:5px;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:8px solid #f22cc2}@media(max-width:760px){.shell{border-radius:0}.brand{top:12px;left:12px}.toolbar{top:86px;left:12px;width:calc(100% - 24px);padding:9px}.presets{grid-template-columns:repeat(5,1fr)}.presets button{min-height:32px;padding:4px 2px;font-size:9px}.details{right:12px;bottom:12px;width:calc(100% - 24px);padding:12px 14px}.detail-title{font-size:17px}.hint,.status,.north{display:none}}
 `;
 /* ENGINE START - shared with the hackathon room bundle (see scripts/build.mjs) */
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -442,7 +519,7 @@ class HackathonRoom extends HTMLElement {
       this.add({ x: x + 0.3, y: top + 0.02, z: cz - 0.05, w: 0.03, h: 0.03, d: 0.22, color: 0x172037 });
       this.add({ x, y: top + 0.08, z: cz - 0.38, w: 0.4, h: 0.14, d: 0.02, color: 0xf2e34a });
       if (n === 1) this.add({ x: x + 0.05, y: top + 0.05, z: cz + 0.12, w: 0.34, h: 0.025, d: 0.24, color: 0x9aa3b2 });
-      this.addPerson({ name: j.name, role: j.role || 'Judge', task: 'Assessing the hackathon solutions', team: null, judge: true, x, z, heading, seated: true, seatIndex: n });
+      this.addPerson({ name: j.name, role: j.role || 'Judge', task: 'Assessing the hackathon solutions', quip: j.quip, team: null, judge: true, x, z, heading, seated: true, seatIndex: n });
     });
   }
 
@@ -504,7 +581,7 @@ class HackathonRoom extends HTMLElement {
       this.chair(x, z, heading);
       this.laptop(x, z, heading, team.color, seat);
       const name = team.members[seat];
-      if (name) this.addPerson({ name, role: HACK_ROLES[seat % HACK_ROLES.length].role, task: HACK_ROLES[seat % HACK_ROLES.length].task, team, x, z, heading, seated: true, seatIndex: seat });
+      if (name) this.addPerson({ name, role: HACK_ROLES[seat % HACK_ROLES.length].role, task: HACK_ROLES[seat % HACK_ROLES.length].task, quip: team.quips?.[seat % team.quips.length], team, x, z, heading, seated: true, seatIndex: seat });
       seat++;
     }
   }
@@ -591,7 +668,7 @@ class HackathonRoom extends HTMLElement {
   buildCrew() {
     const tracks = {};
     hackCrew.forEach((c, n) => {
-      const cfg = { name: c.name, role: c.role, task: '', team: null, x: 0, z: 0, heading: 0, seated: false };
+      const cfg = { name: c.name, role: c.role, task: '', quip: c.quip, team: null, x: 0, z: 0, heading: 0, seated: false };
       if (c.where.startsWith('walk:')) {
         const key = c.where.slice(5), wp = WALKS[key] || WALKS.outer;
         tracks[key] ??= this.track(wp.points, wp.loop);
@@ -841,7 +918,7 @@ class HackathonRoom extends HTMLElement {
   renderPersonDetails(o) {
     const doing = o.seated ? (o.judge ? JUDGE_ACTIVITIES : ACTIVITIES)[o.activity] : o.task;
     const team = o.team ? `${o.team.name} · ${o.team.project}` : o.judge ? "Judges' table" : 'Hackathon crew';
-    this.details.innerHTML = `<span class="detail-tag">${esc(o.role)}</span><h2 class="detail-title">${esc(o.name)}</h2><p class="detail-copy"><strong>${esc(team)}</strong><br>${o.seated ? `${esc(o.task)}.<br>Right now: ${esc(doing)}.` : `${esc(doing)}.`}</p>`;
+    this.details.innerHTML = `<span class="detail-tag">${esc(o.role)}</span><h2 class="detail-title">${esc(o.name)}</h2><p class="detail-copy"><strong>${esc(team)}</strong><br>${o.seated ? `${esc(o.task)}.<br>Right now: ${esc(doing)}.` : `${esc(doing)}.`}</p>${o.quip ? `<p class="detail-quip">${esc(o.quip)}</p>` : ''}`;
     this.shownActivity = o.activity;
   }
 

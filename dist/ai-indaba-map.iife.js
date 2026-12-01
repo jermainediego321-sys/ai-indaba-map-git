@@ -96,6 +96,7 @@ const hallStructures = hallBlocks.map(([px, py, pw, ph]) => [...hallLocal(px + p
 
 // People shown walking or sitting on the map. Click a figure to see their name.
 // These are SAMPLE names: replace them with real attendees (with their consent) before publishing.
+// quip (optional): a line of their own; otherwise they get one from `quips` below.
 // where: 'stage-speaker' | 'hackathon-seat' | 'hackathon-walk' | 'stage-seat' | 'registration-crew' | 'registration-queue'
 //        'catering' | 'food-trucks' | 'vip-catering' | 'hall-loop' | 'hall-aisle' | 'path:<walkPaths id>'
 const people = [
@@ -178,6 +179,74 @@ const people = [
   { first: 'Liezl', last: 'Joubert', role: 'Main-stage audience', where: 'stage-seat' }
 ];
 
+// Easter-egg lines shown as a speech bubble when someone clicks a person, keyed by `where`.
+// People in the same spot take the lines in turn. Give a person `quip: '...'` in `people` to override.
+const quips = {
+  'stage-speaker': ["Slides by Image Generation, jokes by General Advanced, nerves all mine."],
+  'stage-seat': [
+    "Missed the keynote? Ask Sasol News on ai.sasol.com what happened.",
+    "The speaker said 'agentic' eleven times. I'm counting.",
+    "I'm taking notes. Well, Translate is taking them in Sesotho for my gran.",
+    "Is my mic on? Wait, I'm in the audience.",
+    "After this talk I'm trying the Reliability Copilot. My pump has questions."
+  ],
+  'hackathon-seat': [
+    "Have you tried the agents on ai.sasol.com? We used three before lunch.",
+    "Our demo works. Please don't click anything.",
+    "Deep Research did our market study. We did the snacks.",
+    "We asked the draw.io agent for an architecture diagram. It looks smarter than our code.",
+    "Works on my machine. Shipping my machine."
+  ],
+  'hackathon-walk': [
+    "Stuck on data? Ask SQL Data in plain English. It speaks fluent SELECT.",
+    "Mentor tip: try an agent on ai.sasol.com before you build one from scratch."
+  ],
+  'registration-crew': [
+    "Not on the list? People Finder will find you. And your manager.",
+    "Lanyard, wristband, Wi-Fi password. The Wi-Fi password is not 'password'."
+  ],
+  'registration-queue': [
+    "I came for the AI. I stayed for the lanyard.",
+    "The Outlook agent found the invite I swear I never got.",
+    "Queue estimate from the Analyst agent: two more coffees."
+  ],
+  catering: [
+    "The SDS agent tells you if a chemical is hazardous. The curry is your call.",
+    "Third plate. For research purposes.",
+    "I asked Translate for 'seconds, please' in five languages. Just in case."
+  ],
+  'food-trucks': [
+    "Queue time 25 minutes. Process Data could trend it if someone tagged the queue in PI.",
+    "Web Search says this truck has the best boerie roll in Sasolburg. Verifying.",
+    "I'm doing root-cause analysis on why the queue isn't moving.",
+    "Safety first. Even with a hot chip."
+  ],
+  'vip-catering': [
+    "Visit our stand, or ask SharePoint Knowledge. It has already read our brochure.",
+    "Exhibitor rule one: never stand between an engineer and free coffee."
+  ],
+  'hall-loop': [
+    "Every stand has a demo. Every demo has an 'it worked this morning'.",
+    "Collected six pens, two stickers and one great idea.",
+    "Lost? Pilot can find anything. Except the exit."
+  ],
+  'hall-aisle': [
+    "Taking a seat. Asking General Advanced to summarise the hall for me.",
+    "The Email Assistant is drafting my 'I was at AI Indaba' email."
+  ],
+  default: [
+    "Have you tried an agent on ai.sasol.com today?",
+    "It's not DNS. It's never DNS. It was DNS.",
+    "Legacy infrastructure ahead. Do not unplug.",
+    "Your access request is awaiting approval.",
+    "Loading SAP... please make yourself comfortable.",
+    "Safety first. Even in the metaverse.",
+    "I'd tell you a Teams joke, but you're on mute.",
+    "P&ID not found. AI is improvising.",
+    "Walking meeting. The Shift Handover agent will catch me up."
+  ]
+};
+
 // Walking routes (scene units, north = -z). loop: true = walk round in a circuit; otherwise walk back and forth.
 // spread: how far walkers may drift sideways from the line (default 1; keep small in narrow aisles).
 const walkPaths = {
@@ -206,7 +275,7 @@ const presets = {
 const loc = (id) => locations.find((item) => item.id === id);
 const HALL_CENTER = loc('exhibition').position;
 const css = `
-:host{display:block;position:relative;min-height:560px;color:#f8fbff;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--panel:rgba(13,19,36,.9);--line:rgba(255,255,255,.12)}*{box-sizing:border-box}.shell{position:relative;width:100%;height:100%;min-height:inherit;overflow:hidden;border-radius:18px;background:linear-gradient(90deg,rgba(0,16,34,.35) 0%,rgba(0,16,34,0) 55%),linear-gradient(0deg,rgba(0,16,34,.6) 0%,rgba(0,16,34,0) 25%),url('${BACKGROUND_IMAGE}') right center/cover no-repeat,#001022;isolation:isolate}canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}.label-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none}.map-label{position:absolute;z-index:2;max-width:none;padding:6px 10px;border:1px solid rgba(116,214,222,.55);border-radius:7px;color:#fff;background:rgba(9,15,29,.82);box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:14px;font-weight:800;line-height:1.15;text-align:center;white-space:nowrap;transform:translate(-50%,-50%);transform-origin:center}.map-label.booth{min-width:20px;padding:3px 7px;border-radius:999px;color:#172037;background:#fff;font-size:9px;border-color:rgba(31,79,135,.5)}.map-label.hidden{display:none}.map-label.person{z-index:3;padding:6px 11px;border-color:#74d6de;border-radius:999px;background:rgba(0,22,45,.94);font-size:13px;pointer-events:none}.map-label.person small{display:block;margin-top:2px;color:#9fd9df;font-size:10px;font-weight:600}.brand{position:absolute;top:18px;left:18px;z-index:5;pointer-events:none;max-width:min(470px,calc(100% - 36px))}.eyebrow{display:flex;align-items:center;gap:8px;color:#74d6de;font-size:11px;line-height:1;letter-spacing:.15em;font-weight:800;text-transform:uppercase}.eyebrow:before{content:"";width:26px;height:3px;border-radius:3px;background:linear-gradient(90deg,#6bcbd3,#f22cc2)}h1{margin:8px 0 2px;font-size:clamp(19px,2.5vw,31px);line-height:1.05;letter-spacing:-.035em;text-shadow:0 2px 18px #050811}.subtitle{margin:0;color:#aab7cd;font-size:12px}.toolbar{position:absolute;z-index:6;left:18px;top:106px;width:min(305px,calc(100% - 36px));padding:12px;border:1px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 16px 45px rgba(0,0,0,.25);backdrop-filter:blur(16px)}label{display:block;margin:0 0 7px;color:#9daac0;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}select{width:100%;min-height:42px;padding:0 38px 0 12px;color:#f7f9ff;border:1px solid rgba(255,255,255,.13);border-radius:10px;background:#151d32;font:600 13px inherit;outline:none}select:focus-visible,button:focus-visible{outline:2px solid #74d6de;outline-offset:2px}.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}button{min-height:36px;padding:7px 8px;border:1px solid rgba(255,255,255,.11);border-radius:9px;color:#dce5f4;background:rgba(255,255,255,.055);font:700 11px inherit;cursor:pointer;transition:background .16s,border-color .16s,transform .16s}button:hover{background:rgba(102,197,206,.14);border-color:rgba(102,197,206,.5);transform:translateY(-1px)}.details{position:absolute;z-index:6;right:18px;bottom:18px;width:min(345px,calc(100% - 36px));padding:17px 18px 16px;border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:0 18px 55px rgba(0,0,0,.3);backdrop-filter:blur(16px)}.detail-tag{display:inline-flex;align-items:center;min-height:23px;padding:0 9px;border-radius:999px;color:#0b1020;background:#74d6de;font-size:10px;line-height:1;font-weight:900;letter-spacing:.09em;text-transform:uppercase}.detail-title{margin:10px 0 5px;font-size:20px;line-height:1.12;letter-spacing:-.025em}.detail-copy{margin:0;color:#b7c3d6;font-size:12px;line-height:1.55}.hint{position:absolute;z-index:5;left:18px;bottom:18px;padding:9px 12px;border:1px solid var(--line);border-radius:999px;color:#aab7ca;background:rgba(9,14,27,.76);font-size:10px;backdrop-filter:blur(10px);pointer-events:none}.status{position:absolute;z-index:5;right:18px;top:18px;padding:8px 11px;border:1px solid var(--line);border-radius:999px;color:#aeb9ca;background:rgba(9,14,27,.72);font-size:10px;letter-spacing:.04em;pointer-events:none}.status b{color:#7adce3}.north{position:absolute;z-index:5;right:20px;top:60px;width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;color:#eff5ff;background:rgba(9,14,27,.68);font-size:10px;font-weight:900;pointer-events:none}.north:after{content:"";position:absolute;top:5px;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:8px solid #f22cc2}@media(max-width:760px){.shell{border-radius:0}.brand{top:12px;left:12px}.toolbar{top:86px;left:12px;width:calc(100% - 24px);padding:9px}.presets{grid-template-columns:repeat(5,1fr)}.presets button{min-height:32px;padding:4px 2px;font-size:9px}.details{right:12px;bottom:12px;width:calc(100% - 24px);padding:12px 14px}.detail-title{font-size:17px}.hint,.status,.north{display:none}}
+:host{display:block;position:relative;min-height:560px;color:#f8fbff;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--panel:rgba(13,19,36,.9);--line:rgba(255,255,255,.12)}*{box-sizing:border-box}.shell{position:relative;width:100%;height:100%;min-height:inherit;overflow:hidden;border-radius:18px;background:linear-gradient(90deg,rgba(0,16,34,.35) 0%,rgba(0,16,34,0) 55%),linear-gradient(0deg,rgba(0,16,34,.6) 0%,rgba(0,16,34,0) 25%),url('${BACKGROUND_IMAGE}') right center/cover no-repeat,#001022;isolation:isolate}canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}.label-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none}.map-label{position:absolute;z-index:2;max-width:none;padding:6px 10px;border:1px solid rgba(116,214,222,.55);border-radius:7px;color:#fff;background:rgba(9,15,29,.82);box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:14px;font-weight:800;line-height:1.15;text-align:center;white-space:nowrap;transform:translate(-50%,-50%);transform-origin:center}.map-label.booth{min-width:20px;padding:3px 7px;border-radius:999px;color:#172037;background:#fff;font-size:9px;border-color:rgba(31,79,135,.5)}.map-label.hidden{display:none}.map-label.person{z-index:3;padding:6px 11px;border-color:#74d6de;border-radius:999px;background:rgba(0,22,45,.94);font-size:13px;pointer-events:none}.map-label.person small{display:block;margin-top:2px;color:#9fd9df;font-size:10px;font-weight:600}.brand{position:absolute;top:18px;left:18px;z-index:5;pointer-events:none;max-width:min(470px,calc(100% - 36px))}.eyebrow{display:flex;align-items:center;gap:8px;color:#74d6de;font-size:11px;line-height:1;letter-spacing:.15em;font-weight:800;text-transform:uppercase}.eyebrow:before{content:"";width:26px;height:3px;border-radius:3px;background:linear-gradient(90deg,#6bcbd3,#f22cc2)}h1{margin:8px 0 2px;font-size:clamp(19px,2.5vw,31px);line-height:1.05;letter-spacing:-.035em;text-shadow:0 2px 18px #050811}.subtitle{margin:0;color:#aab7cd;font-size:12px}.toolbar{position:absolute;z-index:6;left:18px;top:106px;width:min(305px,calc(100% - 36px));padding:12px;border:1px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 16px 45px rgba(0,0,0,.25);backdrop-filter:blur(16px)}label{display:block;margin:0 0 7px;color:#9daac0;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}select{width:100%;min-height:42px;padding:0 38px 0 12px;color:#f7f9ff;border:1px solid rgba(255,255,255,.13);border-radius:10px;background:#151d32;font:600 13px inherit;outline:none}select:focus-visible,button:focus-visible{outline:2px solid #74d6de;outline-offset:2px}.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}button{min-height:36px;padding:7px 8px;border:1px solid rgba(255,255,255,.11);border-radius:9px;color:#dce5f4;background:rgba(255,255,255,.055);font:700 11px inherit;cursor:pointer;transition:background .16s,border-color .16s,transform .16s}button:hover{background:rgba(102,197,206,.14);border-color:rgba(102,197,206,.5);transform:translateY(-1px)}.details{position:absolute;z-index:6;right:18px;bottom:18px;width:min(345px,calc(100% - 36px));padding:17px 18px 16px;border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:0 18px 55px rgba(0,0,0,.3);backdrop-filter:blur(16px)}.detail-tag{display:inline-flex;align-items:center;min-height:23px;padding:0 9px;border-radius:999px;color:#0b1020;background:#74d6de;font-size:10px;line-height:1;font-weight:900;letter-spacing:.09em;text-transform:uppercase}.detail-title{margin:10px 0 5px;font-size:20px;line-height:1.12;letter-spacing:-.025em}.detail-copy{margin:0;color:#b7c3d6;font-size:12px;line-height:1.55}.detail-quip{position:relative;margin:12px 0 0;padding:9px 12px;border:1px solid rgba(116,214,222,.45);border-radius:12px 12px 12px 3px;background:rgba(116,214,222,.12);color:#eaf8fa;font-size:12.5px;font-style:italic;line-height:1.5}.detail-quip::before{content:'“'}.detail-quip::after{content:'”'}.hint{position:absolute;z-index:5;left:18px;bottom:18px;padding:9px 12px;border:1px solid var(--line);border-radius:999px;color:#aab7ca;background:rgba(9,14,27,.76);font-size:10px;backdrop-filter:blur(10px);pointer-events:none}.status{position:absolute;z-index:5;right:18px;top:18px;padding:8px 11px;border:1px solid var(--line);border-radius:999px;color:#aeb9ca;background:rgba(9,14,27,.72);font-size:10px;letter-spacing:.04em;pointer-events:none}.status b{color:#7adce3}.north{position:absolute;z-index:5;right:20px;top:60px;width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;color:#eff5ff;background:rgba(9,14,27,.68);font-size:10px;font-weight:900;pointer-events:none}.north:after{content:"";position:absolute;top:5px;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:8px solid #f22cc2}@media(max-width:760px){.shell{border-radius:0}.brand{top:12px;left:12px}.toolbar{top:86px;left:12px;width:calc(100% - 24px);padding:9px}.presets{grid-template-columns:repeat(5,1fr)}.presets button{min-height:32px;padding:4px 2px;font-size:9px}.details{right:12px;bottom:12px;width:calc(100% - 24px);padding:12px 14px}.detail-title{font-size:17px}.hint,.status,.north{display:none}}
 `;
 
 /* ENGINE START - shared with the hackathon room bundle (see scripts/build.mjs) */
@@ -236,6 +305,7 @@ class MiniRenderer{
 }
 
 /* ENGINE END */
+const esc=(v)=>String(v??'').replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 class AiIndabaMap extends HTMLElement{
  constructor(){super();this.attachShadow({mode:'open'});this.shadowRoot.innerHTML=`<style>${css}</style><div class="shell"><canvas aria-label="Interactive three-dimensional map of the Sasol AI Indaba venue" tabindex="0"></canvas><div class="label-layer"></div><div class="brand"><div class="eyebrow">Sasolburg · 3 December 2026</div><h1>Sasol AI Indaba 2.0</h1><p class="subtitle">Interactive 3D venue map</p></div><div class="toolbar"><label for="destination">Find a destination</label><select id="destination"><option value="">Choose a zone or stand…</option></select><div class="presets"><button data-preset="overview">Overview</button><button data-preset="exhibition">Exhibition</button><button data-preset="stage">Stage</button><button data-preset="hackathon">Hackathon</button><button data-preset="arrival">Arrival</button></div></div><div class="details" aria-live="polite"><span class="detail-tag">Venue map</span><h2 class="detail-title">Select a location</h2><p class="detail-copy">Drag to orbit, scroll or pinch to zoom, and select a coloured area for details.</p></div><div class="hint">Drag: orbit · Shift + drag: pan · Scroll: zoom</div><div class="status"><b>${boothLayout.length}</b> exhibition stands · <b>${people.length}</b> people</div><div class="north">N</div></div>`;this.objects=[];this.pickables=[];this.labels=[];this.camera={yaw:.77,pitch:.64,distance:212,target:[0,0,0]};this.activePointers=new Map()}
@@ -269,8 +339,8 @@ class AiIndabaMap extends HTMLElement{
   const t=loc('food-trucks'),[tx,tz]=t.position;slots['food-trucks']=[0,1,2,3].map(i=>({x:tx+3.1,z:tz-9.6+i*6.4+(i%2?.6:-.4),heading:-Math.PI/2}));
   const v=loc('vip-catering'),[vx,vz]=v.position;slots['vip-catering']=[{x:vx-1.2,z:vz,heading:Math.PI/2},{x:vx+.2,z:vz+.3,heading:-Math.PI/2}];
   return slots}
- buildPeople(){const skins=[0x8d5524,0xc68642,0x5c3a21,0xe0ac69,0x3d2314,0xf1c27d,0x6b4226],shirts=[palette.navy,palette.cyan,palette.magenta,0xf2e34a,0xf4f6fb,palette.purple,0xe86f2c,0x2fa36b,0x2b6cb0],pants=[0x1b2233,0x2b3f5c,0x3a3a3a,0x5a4632,0x22313f],hairs=[0x111111,0x2b1a10,0x3b2a1a,0x0d0d0d],slots=this.seatSlots(),used={},tracks={},reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;this.people=[];this.reduceMotion=reduce;
-  people.forEach((p,i)=>{const id=`person-${i+1}`,o={id,name:`${p.first} ${p.last}`,role:p.role,where:p.where,speaker:p.where==='stage-speaker',seated:false,walk:null,x:0,z:0,heading:0,base:.25,phase:i*1.7,parts:[]};let where=p.where,routeLabel='';
+ buildPeople(){const skins=[0x8d5524,0xc68642,0x5c3a21,0xe0ac69,0x3d2314,0xf1c27d,0x6b4226],shirts=[palette.navy,palette.cyan,palette.magenta,0xf2e34a,0xf4f6fb,palette.purple,0xe86f2c,0x2fa36b,0x2b6cb0],pants=[0x1b2233,0x2b3f5c,0x3a3a3a,0x5a4632,0x22313f],hairs=[0x111111,0x2b1a10,0x3b2a1a,0x0d0d0d],slots=this.seatSlots(),used={},quipTurn={},tracks={},reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;this.people=[];this.reduceMotion=reduce;
+  people.forEach((p,i)=>{const id=`person-${i+1}`,qk=quips[p.where]?p.where:'default',qn=quipTurn[qk]=(quipTurn[qk]??-1)+1,o={id,name:`${p.first} ${p.last}`,role:p.role,quip:p.quip??quips[qk][qn%quips[qk].length],where:p.where,speaker:p.where==='stage-speaker',seated:false,walk:null,x:0,z:0,heading:0,base:.25,phase:i*1.7,parts:[]};let where=p.where,routeLabel='';
    if(where==='hackathon-walk')where=`path:${i%2?'hackathon-aisle':'hackathon-loop'}`;if(where==='hall-loop'||where==='hall-aisle')where=`path:${where}`;
    if(where.startsWith('path:')){const key=where.slice(5),wp=walkPaths[key];if(wp){tracks[key]??=this.pathTrack(wp.points,wp.loop);const n=(used[key]=(used[key]||0)+1);o.walk={track:tracks[key],dist:(n*37.3+i*11.1)%tracks[key].total*(wp.loop?1:2),speed:1.15+((i*37)%10)/14,offset:((i*53)%11-5)/7*(wp.spread??1)};routeLabel=wp.label}}
    else{const list=slots[where]||[],n=used[where]=(used[where]||0)+1,s=list[(n-1)%Math.max(1,list.length)];if(s){Object.assign(o,{x:s.x,z:s.z,heading:s.heading});o.base=s.base??this.groundAt(s.x,s.z);if(s.seat){o.seated=true;o.seatH=s.seat}}}
@@ -295,8 +365,8 @@ class AiIndabaMap extends HTMLElement{
  matrices(){const aspect=this.renderer.resize(),eye=this.cameraEye(),view=lookAt(eye,this.camera.target),projection=perspective(Math.PI/4.2,aspect,.1,650);return{eye,view,projection,vp:mul(projection,view)}}
  project(pos,vp){const q=transform(vp,[...pos,1]);if(q[3]<=0)return null;const x=q[0]/q[3],y=q[1]/q[3],z=q[2]/q[3];return{x:(x*.5+.5)*this.canvas.clientWidth,y:(1-(y*.5+.5))*this.canvas.clientHeight,z,visible:z>-1&&z<1&&Math.abs(x)<1.2&&Math.abs(y)<1.2}}
  pick(clientX,clientY){if(!this.vp)return null;const rect=this.canvas.getBoundingClientRect(),mx=clientX-rect.left,my=clientY-rect.top,hits=[];for(const o of this.pickables){const pts=[];for(const sx of [-.5,.5])for(const sy of [-.5,.5])for(const sz of [-.5,.5]){const ry=o.ry||0,c=Math.cos(ry),s=Math.sin(ry),lx=sx*o.w,lz=sz*o.d;pts.push(this.project([o.x+lx*c+lz*s,o.y+sy*o.h,o.z-lx*s+lz*c],this.vp))}const vis=pts.filter(Boolean);if(!vis.length)continue;const xs=vis.map(p=>p.x),ys=vis.map(p=>p.y),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);if(mx>=minX&&mx<=maxX&&my>=minY&&my<=maxY)hits.push({id:o.id,area:(maxX-minX)*(maxY-minY)})}hits.sort((a,b)=>a.area-b.area);return hits[0]?.id||null}
- resolve(id){const person=this.people?.find(x=>x.id===id);if(person)return{id,name:person.name,category:person.role,description:`${person.role} · ${person.status()}`,position:[person.x,person.z],size:[1,1,2],person};const a=locations.find(x=>x.id===id);if(a)return a;const b=boothLayout.find(x=>x.id===id);return b?{...b,position:[HALL_CENTER[0]+b.position[0],HALL_CENTER[1]+b.position[1]]}:null}
- focusLocation(id){const item=this.resolve(id);if(!item)return false;const [x,z]=item.position,[w,d,h]=item.size,span=Math.max(w,d);this.follow=item.person||null;this.selected=id;this.select.value=id;this.tween={from:{target:[...this.camera.target],distance:this.camera.distance},to:{target:[x,Math.max(0,h*.3),z],distance:clamp(span*1.5+13,15,60)},start:performance.now(),duration:matchMedia('(prefers-reduced-motion:reduce)').matches?0:800};this.details.innerHTML=`<span class="detail-tag">${item.category}</span><h2 class="detail-title">${item.name}</h2><p class="detail-copy">${item.description}</p>`;this.dispatchEvent(new CustomEvent('locationselect',{detail:{id:item.id,name:item.name,category:item.category,description:item.description},bubbles:true,composed:true}));return true}
+ resolve(id){const person=this.people?.find(x=>x.id===id);if(person)return{id,name:person.name,category:person.role,description:`${person.role} · ${person.status()}`,quip:person.quip,position:[person.x,person.z],size:[1,1,2],person};const a=locations.find(x=>x.id===id);if(a)return a;const b=boothLayout.find(x=>x.id===id);return b?{...b,position:[HALL_CENTER[0]+b.position[0],HALL_CENTER[1]+b.position[1]]}:null}
+ focusLocation(id){const item=this.resolve(id);if(!item)return false;const [x,z]=item.position,[w,d,h]=item.size,span=Math.max(w,d);this.follow=item.person||null;this.selected=id;this.select.value=id;this.tween={from:{target:[...this.camera.target],distance:this.camera.distance},to:{target:[x,Math.max(0,h*.3),z],distance:clamp(span*1.5+13,15,60)},start:performance.now(),duration:matchMedia('(prefers-reduced-motion:reduce)').matches?0:800};this.details.innerHTML=`<span class="detail-tag">${item.category}</span><h2 class="detail-title">${item.name}</h2><p class="detail-copy">${item.description}</p>${item.quip?`<p class="detail-quip">${esc(item.quip)}</p>`:''}`;this.dispatchEvent(new CustomEvent('locationselect',{detail:{id:item.id,name:item.name,category:item.category,description:item.description},bubbles:true,composed:true}));return true}
  goPreset(id){const p=presets[id];if(!p)return;this.follow=null;const pos=p.position,target=p.target,dx=pos[0]-target[0],dy=pos[1]-target[1],dz=pos[2]-target[2],distance=Math.hypot(dx,dy,dz);this.camera.yaw=Math.atan2(dx,dz);this.camera.pitch=Math.asin(dy/distance);this.tween={from:{target:[...this.camera.target],distance:this.camera.distance},to:{target:[...target],distance},start:performance.now(),duration:700};this.selected=null;this.select.value='';this.details.innerHTML=`<span class="detail-tag">Camera view</span><h2 class="detail-title">${p.label}</h2><p class="detail-copy">Choose a destination or select a coloured area to open location details.</p>`}
  resetView(){this.goPreset('overview')}getLocations(){return JSON.parse(JSON.stringify([...locations,...boothLayout]))}
  updateTween(now){if(!this.tween)return;const t=this.tween.duration?clamp((now-this.tween.start)/this.tween.duration,0,1):1,e=1-(1-t)**3;for(let i=0;i<3;i++)this.camera.target[i]=this.tween.from.target[i]+(this.tween.to.target[i]-this.tween.from.target[i])*e;this.camera.distance=this.tween.from.distance+(this.tween.to.distance-this.tween.from.distance)*e;if(t===1)this.tween=null}

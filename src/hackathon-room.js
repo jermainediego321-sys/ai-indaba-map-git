@@ -167,7 +167,7 @@ class HackathonRoom extends HTMLElement {
       this.add({ x: x + 0.3, y: top + 0.02, z: cz - 0.05, w: 0.03, h: 0.03, d: 0.22, color: 0x172037 });
       this.add({ x, y: top + 0.08, z: cz - 0.38, w: 0.4, h: 0.14, d: 0.02, color: 0xf2e34a });
       if (n === 1) this.add({ x: x + 0.05, y: top + 0.05, z: cz + 0.12, w: 0.34, h: 0.025, d: 0.24, color: 0x9aa3b2 });
-      this.addPerson({ name: j.name, role: j.role || 'Judge', task: 'Assessing the hackathon solutions', team: null, judge: true, x, z, heading, seated: true, seatIndex: n });
+      this.addPerson({ name: j.name, role: j.role || 'Judge', task: 'Assessing the hackathon solutions', quip: j.quip, team: null, judge: true, x, z, heading, seated: true, seatIndex: n });
     });
   }
 
@@ -229,7 +229,7 @@ class HackathonRoom extends HTMLElement {
       this.chair(x, z, heading);
       this.laptop(x, z, heading, team.color, seat);
       const name = team.members[seat];
-      if (name) this.addPerson({ name, role: HACK_ROLES[seat % HACK_ROLES.length].role, task: HACK_ROLES[seat % HACK_ROLES.length].task, team, x, z, heading, seated: true, seatIndex: seat });
+      if (name) this.addPerson({ name, role: HACK_ROLES[seat % HACK_ROLES.length].role, task: HACK_ROLES[seat % HACK_ROLES.length].task, quip: team.quips?.[seat % team.quips.length], team, x, z, heading, seated: true, seatIndex: seat });
       seat++;
     }
   }
@@ -316,7 +316,7 @@ class HackathonRoom extends HTMLElement {
   buildCrew() {
     const tracks = {};
     hackCrew.forEach((c, n) => {
-      const cfg = { name: c.name, role: c.role, task: '', team: null, x: 0, z: 0, heading: 0, seated: false };
+      const cfg = { name: c.name, role: c.role, task: '', quip: c.quip, team: null, x: 0, z: 0, heading: 0, seated: false };
       if (c.where.startsWith('walk:')) {
         const key = c.where.slice(5), wp = WALKS[key] || WALKS.outer;
         tracks[key] ??= this.track(wp.points, wp.loop);
@@ -566,7 +566,7 @@ class HackathonRoom extends HTMLElement {
   renderPersonDetails(o) {
     const doing = o.seated ? (o.judge ? JUDGE_ACTIVITIES : ACTIVITIES)[o.activity] : o.task;
     const team = o.team ? `${o.team.name} · ${o.team.project}` : o.judge ? "Judges' table" : 'Hackathon crew';
-    this.details.innerHTML = `<span class="detail-tag">${esc(o.role)}</span><h2 class="detail-title">${esc(o.name)}</h2><p class="detail-copy"><strong>${esc(team)}</strong><br>${o.seated ? `${esc(o.task)}.<br>Right now: ${esc(doing)}.` : `${esc(doing)}.`}</p>`;
+    this.details.innerHTML = `<span class="detail-tag">${esc(o.role)}</span><h2 class="detail-title">${esc(o.name)}</h2><p class="detail-copy"><strong>${esc(team)}</strong><br>${o.seated ? `${esc(o.task)}.<br>Right now: ${esc(doing)}.` : `${esc(doing)}.`}</p>${o.quip ? `<p class="detail-quip">${esc(o.quip)}</p>` : ''}`;
     this.shownActivity = o.activity;
   }
 

@@ -63,11 +63,16 @@ The build script uses only Node.js. It combines the editable data and component 
 
 The names in `src/map-data.js` (`people`) are **sample names**. Replace them with real attendees, with their consent, before publishing. Each entry has `first`, `last`, `role` and `where` (a seat area such as `hackathon-seat`, or `path:<id>` for a walking route defined in `walkPaths`). Walking is switched off for users who have "reduce motion" turned on.
 
+### Easter eggs
+
+A clicked person also says something: a short speech bubble under their details, mostly nudging people to try an AI agent on ai.sasol.com. The lines are in `quips` in `src/map-data.js`, keyed by `where` (people in the same spot take the lines in turn; `default` covers everyone else). Give a person a `quip: '...'` field to override. When you replace sample names with real people, make sure they are happy with the line they get.
+
 ## Hackathon room
 
 `hackathon/index.html` is a separate 3D page of the hackathon room: 6 team tables with 8 chairs each, 48 builders at laptops (typing, discussing, pointing, thinking and celebrating), a spinning prototype on each table, 6 walking mentors, whiteboards, a coffee station and the main screen. Click a table for the team's project and members, or a person for their name, role and what they are doing.
 
 - Teams, projects and names: `src/hackathon-data.js` (sample names - replace with real participants, with their consent).
+- Easter-egg speech bubbles: `quip` on each crew member and judge, and `quips: [...]` on each team (handed out to the members in turn), in `src/hackathon-data.js`.
 - Room layout and behaviour: `src/hackathon-room.js`.
 - `npm run build` produces `dist/hackathon-room.js`, which reuses the venue map's styling and 3D engine from `src/ai-indaba-map.js` (between the `ENGINE START` and `ENGINE END` markers).
 - On GitHub Pages it is published at `https://<your-username>.github.io/<repository-name>/hackathon/`. The venue map page links to it.

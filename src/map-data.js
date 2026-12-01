@@ -94,6 +94,7 @@ export const hallStructures = hallBlocks.map(([px, py, pw, ph]) => [...hallLocal
 
 // People shown walking or sitting on the map. Click a figure to see their name.
 // These are SAMPLE names: replace them with real attendees (with their consent) before publishing.
+// quip (optional): a line of their own; otherwise they get one from `quips` below.
 // where: 'stage-speaker' | 'hackathon-seat' | 'hackathon-walk' | 'stage-seat' | 'registration-crew' | 'registration-queue'
 //        'catering' | 'food-trucks' | 'vip-catering' | 'hall-loop' | 'hall-aisle' | 'path:<walkPaths id>'
 export const people = [
@@ -175,6 +176,74 @@ export const people = [
   { first: 'Mosa', last: 'Ramaphakela', role: 'Main-stage audience', where: 'stage-seat' },
   { first: 'Liezl', last: 'Joubert', role: 'Main-stage audience', where: 'stage-seat' }
 ];
+
+// Easter-egg lines shown as a speech bubble when someone clicks a person, keyed by `where`.
+// People in the same spot take the lines in turn. Give a person `quip: '...'` in `people` to override.
+export const quips = {
+  'stage-speaker': ["Slides by Image Generation, jokes by General Advanced, nerves all mine."],
+  'stage-seat': [
+    "Missed the keynote? Ask Sasol News on ai.sasol.com what happened.",
+    "The speaker said 'agentic' eleven times. I'm counting.",
+    "I'm taking notes. Well, Translate is taking them in Sesotho for my gran.",
+    "Is my mic on? Wait, I'm in the audience.",
+    "After this talk I'm trying the Reliability Copilot. My pump has questions."
+  ],
+  'hackathon-seat': [
+    "Have you tried the agents on ai.sasol.com? We used three before lunch.",
+    "Our demo works. Please don't click anything.",
+    "Deep Research did our market study. We did the snacks.",
+    "We asked the draw.io agent for an architecture diagram. It looks smarter than our code.",
+    "Works on my machine. Shipping my machine."
+  ],
+  'hackathon-walk': [
+    "Stuck on data? Ask SQL Data in plain English. It speaks fluent SELECT.",
+    "Mentor tip: try an agent on ai.sasol.com before you build one from scratch."
+  ],
+  'registration-crew': [
+    "Not on the list? People Finder will find you. And your manager.",
+    "Lanyard, wristband, Wi-Fi password. The Wi-Fi password is not 'password'."
+  ],
+  'registration-queue': [
+    "I came for the AI. I stayed for the lanyard.",
+    "The Outlook agent found the invite I swear I never got.",
+    "Queue estimate from the Analyst agent: two more coffees."
+  ],
+  catering: [
+    "The SDS agent tells you if a chemical is hazardous. The curry is your call.",
+    "Third plate. For research purposes.",
+    "I asked Translate for 'seconds, please' in five languages. Just in case."
+  ],
+  'food-trucks': [
+    "Queue time 25 minutes. Process Data could trend it if someone tagged the queue in PI.",
+    "Web Search says this truck has the best boerie roll in Sasolburg. Verifying.",
+    "I'm doing root-cause analysis on why the queue isn't moving.",
+    "Safety first. Even with a hot chip."
+  ],
+  'vip-catering': [
+    "Visit our stand, or ask SharePoint Knowledge. It has already read our brochure.",
+    "Exhibitor rule one: never stand between an engineer and free coffee."
+  ],
+  'hall-loop': [
+    "Every stand has a demo. Every demo has an 'it worked this morning'.",
+    "Collected six pens, two stickers and one great idea.",
+    "Lost? Pilot can find anything. Except the exit."
+  ],
+  'hall-aisle': [
+    "Taking a seat. Asking General Advanced to summarise the hall for me.",
+    "The Email Assistant is drafting my 'I was at AI Indaba' email."
+  ],
+  default: [
+    "Have you tried an agent on ai.sasol.com today?",
+    "It's not DNS. It's never DNS. It was DNS.",
+    "Legacy infrastructure ahead. Do not unplug.",
+    "Your access request is awaiting approval.",
+    "Loading SAP... please make yourself comfortable.",
+    "Safety first. Even in the metaverse.",
+    "I'd tell you a Teams joke, but you're on mute.",
+    "P&ID not found. AI is improvising.",
+    "Walking meeting. The Shift Handover agent will catch me up."
+  ]
+};
 
 // Walking routes (scene units, north = -z). loop: true = walk round in a circuit; otherwise walk back and forth.
 // spread: how far walkers may drift sideways from the line (default 1; keep small in narrow aisles).
