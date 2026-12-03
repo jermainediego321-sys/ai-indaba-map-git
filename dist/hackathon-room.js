@@ -210,17 +210,15 @@ const HACK_ROLES = [
 
 const hackTeams = [
   { id: 'catalyst', name: 'SB-01 · Logistics Assistant', project: 'AI Logistics Performance Assistant for Dispatch and Turnaround-Time Management', description: 'SB-01 with NTT Data: an AI assistant that tracks dispatch performance and helps manage turnaround time.', color: 0x66c5ce, prototype: 'pump',
-    members: ['Phello Ndaba', 'Shyline Mketshane', 'Mohamed September', 'Lebogang Maubane', 'Hans Coetzee', 'Cabangile', 'Jermaine'] },
+    members: ['Phello Ndaba', 'Shyline Mketshane', 'Mohamed September', 'Lebogang Maubane', 'Hans Coetzee', 'Cabangile', 'Jermaine', 'Kamogelo Dube'] },
   { id: 'safesite', name: 'SB-02 · Packaging Quality', project: 'AI-Enabled Packaging Quality Inspection', description: 'SB-02: merging quality control into the packaging process with AI inspection.', color: 0xf2e34a, prototype: 'camera',
-    members: ['Niel Steenberg', 'Haydn Jones', 'Johanke Van Schalkwyk', 'Andile', 'Sfiso', 'Lerato'] },
+    members: ['Niel Steenberg', 'Haydn Jones', 'Johanke Van Schalkwyk', 'Andile', 'Sfiso', 'Lerato', 'Tshepiso Mokoena', 'Ruan Botha'] },
   { id: 'docwise', name: 'SB-03 · Supply Chain DSS', project: 'Supply Chain Product and Service AI DSS', description: 'SB-03: an AI decision support system (DSS) for supply chain products and services.', color: 0x8b4fd8, prototype: 'docs',
-    members: ['Tumisane Mpholo', 'Sboniso Ntuli', 'Alletta Nhlapho', 'Boitumelo Falatsi'] },
+    members: ['Tumisane Mpholo', 'Sboniso Ntuli', 'Alletta Nhlapho', 'Boitumelo Falatsi', 'Nomsa Zwane', 'Pieter van Wyk', 'Lindiwe Khumalo', 'Karabo Molefe'] },
   { id: 'greenloop', name: 'SB-04 · Trade Mark Agent', project: 'AI-Enabled Trade Mark Clearance and Portfolio-Watching Agent', description: 'SB-04: an AI agent that checks trade mark clearance and watches the trade mark portfolio.', color: 0x6fbf73, prototype: 'plant',
-    members: ['Ayesha Wepener', 'Basie Nene', 'Noah Mamyala', 'Kgothatso'] },
+    members: ['Ayesha Wepener', 'Basie Nene', 'Noah Mamyala', 'Kgothatso', 'Zanele Mahlangu', 'Thabiso Radebe', 'Megan Pretorius', 'Sipho Ndlovu'] },
   { id: 'flowstate', name: 'SB-05 · Knowledge System', project: 'AI-Powered Industrial Knowledge System', description: 'SB-05: an AI-powered system that makes industrial knowledge easy to find and use.', color: 0xe8892c, prototype: 'calendar',
-    members: ['Thandokuhle'] },
-  { id: 'talentai', name: 'SB-06 · Root Cause Engine', project: 'Autonomous Root Cause Intelligence Engine', description: 'SB-06: an autonomous engine that finds the root cause of plant and process problems.', color: 0xf22cc2, prototype: 'chart',
-    members: ['Vuyolwethu'] },
+    members: ['Thandokuhle', 'Bongani Mthethwa', 'Refiloe Sekhukhune', 'Annika du Toit', 'Lesego Modise', 'Mpho Maluleke', 'Ntando Cele', 'Chantal Jacobs'] },
 ];
 
 // Mentors walk between the tables; crew stand at the whiteboards and coffee station.
@@ -237,12 +235,13 @@ const hackCrew = [
   { name: 'Tumelo Steyn', role: 'Event crew', where: 'coffee' },
 ];
 
-// Judges sit at the judges' table at the front (south) of the room and score the solutions.
-// Replace these with the real judges' names.
+// Judges sit at the judges' table in the centre of the team tables and score the solutions.
 const hackJudges = [
-  { name: 'Judge 1', role: 'Judge' },
-  { name: 'Judge 2', role: 'Judge' },
-  { name: 'Judge 3', role: 'Judge' },
+  { name: 'Lawrence Govender', role: 'Senior Manager Process WWU & Solidification' },
+  { name: 'Jaco Smit', role: 'Senior Manager Mechanical Engineer' },
+  { name: 'Nishlan Govender', role: 'Senior Scientist R&T Materials Synthesis' },
+  { name: 'Rute Freitas', role: 'Senior Manager Process Engineering CUSS' },
+  { name: 'Kabelo Machika', role: 'Senior Manager Electrical and Instrumentation' },
 ];
 
 /* Sasol AI Indaba 2.0 - 3D hackathon room.
@@ -255,7 +254,8 @@ const hackJudges = [
 
 const ROOM = { width: 36, depth: 26 };
 const TABLE = { w: 5.2, d: 2.0, top: 0.75 };
-const TABLE_CENTERS = [[-11, -4.5], [0, -4.5], [11, -4.5], [-11, 6], [0, 6], [11, 6]];
+// 5 team tables; the judges' table sits in the centre slot of the front row (0, 6).
+const TABLE_CENTERS = [[-11, -4.5], [0, -4.5], [11, -4.5], [-11, 6], [11, 6]];
 const SEAT_X = [-1.95, -0.65, 0.65, 1.95];
 const SEAT_Z = 1.45;
 const WALKS = {
@@ -425,23 +425,23 @@ class HackathonRoom extends HTMLElement {
     }
   }
 
-  /* Judges' table at the front (south) of the room: 3 judges facing the teams. */
+  /* Judges' table in the centre of the team tables: 5 judges facing the teams. */
   judges() {
-    const cx = -2.5, cz = 11.0, w = 4.4, d = 1.1, top = TABLE.top, id = 'judges';
+    const n5 = Math.min(hackJudges.length, 5), cx = 0, cz = 6, w = n5 * 1.4 + 0.8, d = 1.2, top = TABLE.top, id = 'judges';
     this.add({ x: cx, y: top - 0.025, z: cz, w, h: 0.05, d, color: 0x1f4f87, id }, true);
     this.add({ x: cx, y: top / 2, z: cz - d / 2 + 0.03, w: w - 0.1, h: top - 0.05, d: 0.04, color: 0x163a66 });
     this.add({ x: cx, y: top * 0.62, z: cz - d / 2 + 0.005, w: 2.2, h: 0.22, d: 0.01, color: 0xf2e34a });
     for (const dx of [-1, 1]) this.add({ shape: 'cylinder', x: cx + dx * (w / 2 - 0.2), y: top / 2, z: cz + 0.35, w: 0.08, h: top, d: 0.08, color: 0x8c98aa });
     this.label("Judges' table", [cx, 2.2, cz], '');
-    hackJudges.slice(0, 3).forEach((j, n) => {
-      const x = cx + (n - 1) * 1.4, z = cz + 0.85, heading = Math.PI;
+    hackJudges.slice(0, 5).forEach((j, n) => {
+      const x = cx + (n - (n5 - 1) / 2) * 1.4, z = cz + 0.85, heading = Math.PI;
       this.chair(x, z, heading);
       // score sheets, pen and name card in front of each judge
-      this.add({ x: x - 0.1, y: top + 0.006, z: cz - 0.05, w: 0.3, h: 0.01, d: 0.4, ry: 0.15 * (n - 1), color: 0xffffff });
+      this.add({ x: x - 0.1, y: top + 0.006, z: cz - 0.05, w: 0.3, h: 0.01, d: 0.4, ry: 0.15 * ((n % 3) - 1), color: 0xffffff });
       this.add({ x: x + 0.12, y: top + 0.008, z: cz + 0.02, w: 0.3, h: 0.012, d: 0.4, ry: -0.2, color: 0xf4f6fb });
       this.add({ x: x + 0.3, y: top + 0.02, z: cz - 0.05, w: 0.03, h: 0.03, d: 0.22, color: 0x172037 });
       this.add({ x, y: top + 0.08, z: cz - 0.38, w: 0.4, h: 0.14, d: 0.02, color: 0xf2e34a });
-      if (n === 1) this.add({ x: x + 0.05, y: top + 0.05, z: cz + 0.12, w: 0.34, h: 0.025, d: 0.24, color: 0x9aa3b2 });
+      if (n === 2) this.add({ x: x + 0.05, y: top + 0.05, z: cz + 0.12, w: 0.34, h: 0.025, d: 0.24, color: 0x9aa3b2 });
       this.addPerson({ name: j.name, role: j.role || 'Judge', task: 'Assessing the hackathon solutions', team: null, judge: true, x, z, heading, seated: true, seatIndex: n });
     });
   }

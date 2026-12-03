@@ -9,7 +9,8 @@ import { hackTeams, hackCrew, hackJudges, HACK_ROLES } from './hackathon-data.js
 
 const ROOM = { width: 36, depth: 26 };
 const TABLE = { w: 5.2, d: 2.0, top: 0.75 };
-const TABLE_CENTERS = [[-11, -4.5], [0, -4.5], [11, -4.5], [-11, 6], [0, 6], [11, 6]];
+// 5 team tables; the judges' table sits in the centre slot of the front row (0, 6).
+const TABLE_CENTERS = [[-11, -4.5], [0, -4.5], [11, -4.5], [-11, 6], [11, 6]];
 const SEAT_X = [-1.95, -0.65, 0.65, 1.95];
 const SEAT_Z = 1.45;
 const WALKS = {
@@ -150,23 +151,23 @@ class HackathonRoom extends HTMLElement {
     }
   }
 
-  /* Judges' table at the front (south) of the room: 3 judges facing the teams. */
+  /* Judges' table in the centre of the team tables: 5 judges facing the teams. */
   judges() {
-    const cx = -2.5, cz = 11.0, w = 4.4, d = 1.1, top = TABLE.top, id = 'judges';
+    const n5 = Math.min(hackJudges.length, 5), cx = 0, cz = 6, w = n5 * 1.4 + 0.8, d = 1.2, top = TABLE.top, id = 'judges';
     this.add({ x: cx, y: top - 0.025, z: cz, w, h: 0.05, d, color: 0x1f4f87, id }, true);
     this.add({ x: cx, y: top / 2, z: cz - d / 2 + 0.03, w: w - 0.1, h: top - 0.05, d: 0.04, color: 0x163a66 });
     this.add({ x: cx, y: top * 0.62, z: cz - d / 2 + 0.005, w: 2.2, h: 0.22, d: 0.01, color: 0xf2e34a });
     for (const dx of [-1, 1]) this.add({ shape: 'cylinder', x: cx + dx * (w / 2 - 0.2), y: top / 2, z: cz + 0.35, w: 0.08, h: top, d: 0.08, color: 0x8c98aa });
     this.label("Judges' table", [cx, 2.2, cz], '');
-    hackJudges.slice(0, 3).forEach((j, n) => {
-      const x = cx + (n - 1) * 1.4, z = cz + 0.85, heading = Math.PI;
+    hackJudges.slice(0, 5).forEach((j, n) => {
+      const x = cx + (n - (n5 - 1) / 2) * 1.4, z = cz + 0.85, heading = Math.PI;
       this.chair(x, z, heading);
       // score sheets, pen and name card in front of each judge
-      this.add({ x: x - 0.1, y: top + 0.006, z: cz - 0.05, w: 0.3, h: 0.01, d: 0.4, ry: 0.15 * (n - 1), color: 0xffffff });
+      this.add({ x: x - 0.1, y: top + 0.006, z: cz - 0.05, w: 0.3, h: 0.01, d: 0.4, ry: 0.15 * ((n % 3) - 1), color: 0xffffff });
       this.add({ x: x + 0.12, y: top + 0.008, z: cz + 0.02, w: 0.3, h: 0.012, d: 0.4, ry: -0.2, color: 0xf4f6fb });
       this.add({ x: x + 0.3, y: top + 0.02, z: cz - 0.05, w: 0.03, h: 0.03, d: 0.22, color: 0x172037 });
       this.add({ x, y: top + 0.08, z: cz - 0.38, w: 0.4, h: 0.14, d: 0.02, color: 0xf2e34a });
-      if (n === 1) this.add({ x: x + 0.05, y: top + 0.05, z: cz + 0.12, w: 0.34, h: 0.025, d: 0.24, color: 0x9aa3b2 });
+      if (n === 2) this.add({ x: x + 0.05, y: top + 0.05, z: cz + 0.12, w: 0.34, h: 0.025, d: 0.24, color: 0x9aa3b2 });
       this.addPerson({ name: j.name, role: j.role || 'Judge', task: 'Assessing the hackathon solutions', team: null, judge: true, x, z, heading, seated: true, seatIndex: n });
     });
   }

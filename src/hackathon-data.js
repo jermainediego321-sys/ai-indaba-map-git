@@ -6,17 +6,15 @@ export const HACK_ROLES = [
 
 export const hackTeams = [
   { id: 'catalyst', name: 'SB-01 · Logistics Assistant', project: 'AI Logistics Performance Assistant for Dispatch and Turnaround-Time Management', description: 'SB-01 with NTT Data: an AI assistant that tracks dispatch performance and helps manage turnaround time.', color: 0x66c5ce, prototype: 'pump',
-    members: ['Phello Ndaba', 'Shyline Mketshane', 'Mohamed September', 'Lebogang Maubane', 'Hans Coetzee', 'Cabangile', 'Jermaine'] },
+    members: ['Phello Ndaba', 'Shyline Mketshane', 'Mohamed September', 'Lebogang Maubane', 'Hans Coetzee', 'Cabangile', 'Jermaine', 'Kamogelo Dube'] },
   { id: 'safesite', name: 'SB-02 · Packaging Quality', project: 'AI-Enabled Packaging Quality Inspection', description: 'SB-02: merging quality control into the packaging process with AI inspection.', color: 0xf2e34a, prototype: 'camera',
-    members: ['Niel Steenberg', 'Haydn Jones', 'Johanke Van Schalkwyk', 'Andile', 'Sfiso', 'Lerato'] },
+    members: ['Niel Steenberg', 'Haydn Jones', 'Johanke Van Schalkwyk', 'Andile', 'Sfiso', 'Lerato', 'Tshepiso Mokoena', 'Ruan Botha'] },
   { id: 'docwise', name: 'SB-03 · Supply Chain DSS', project: 'Supply Chain Product and Service AI DSS', description: 'SB-03: an AI decision support system (DSS) for supply chain products and services.', color: 0x8b4fd8, prototype: 'docs',
-    members: ['Tumisane Mpholo', 'Sboniso Ntuli', 'Alletta Nhlapho', 'Boitumelo Falatsi'] },
+    members: ['Tumisane Mpholo', 'Sboniso Ntuli', 'Alletta Nhlapho', 'Boitumelo Falatsi', 'Nomsa Zwane', 'Pieter van Wyk', 'Lindiwe Khumalo', 'Karabo Molefe'] },
   { id: 'greenloop', name: 'SB-04 · Trade Mark Agent', project: 'AI-Enabled Trade Mark Clearance and Portfolio-Watching Agent', description: 'SB-04: an AI agent that checks trade mark clearance and watches the trade mark portfolio.', color: 0x6fbf73, prototype: 'plant',
-    members: ['Ayesha Wepener', 'Basie Nene', 'Noah Mamyala', 'Kgothatso'] },
+    members: ['Ayesha Wepener', 'Basie Nene', 'Noah Mamyala', 'Kgothatso', 'Zanele Mahlangu', 'Thabiso Radebe', 'Megan Pretorius', 'Sipho Ndlovu'] },
   { id: 'flowstate', name: 'SB-05 · Knowledge System', project: 'AI-Powered Industrial Knowledge System', description: 'SB-05: an AI-powered system that makes industrial knowledge easy to find and use.', color: 0xe8892c, prototype: 'calendar',
-    members: ['Thandokuhle'] },
-  { id: 'talentai', name: 'SB-06 · Root Cause Engine', project: 'Autonomous Root Cause Intelligence Engine', description: 'SB-06: an autonomous engine that finds the root cause of plant and process problems.', color: 0xf22cc2, prototype: 'chart',
-    members: ['Vuyolwethu'] },
+    members: ['Thandokuhle', 'Bongani Mthethwa', 'Refiloe Sekhukhune', 'Annika du Toit', 'Lesego Modise', 'Mpho Maluleke', 'Ntando Cele', 'Chantal Jacobs'] },
 ];
 
 // Mentors walk between the tables; crew stand at the whiteboards and coffee station.
@@ -33,10 +31,11 @@ export const hackCrew = [
   { name: 'Tumelo Steyn', role: 'Event crew', where: 'coffee' },
 ];
 
-// Judges sit at the judges' table at the front (south) of the room and score the solutions.
-// Replace these with the real judges' names.
+// Judges sit at the judges' table in the centre of the team tables and score the solutions.
 export const hackJudges = [
-  { name: 'Judge 1', role: 'Judge' },
-  { name: 'Judge 2', role: 'Judge' },
-  { name: 'Judge 3', role: 'Judge' },
+  { name: 'Lawrence Govender', role: 'Senior Manager Process WWU & Solidification' },
+  { name: 'Jaco Smit', role: 'Senior Manager Mechanical Engineer' },
+  { name: 'Nishlan Govender', role: 'Senior Scientist R&T Materials Synthesis' },
+  { name: 'Rute Freitas', role: 'Senior Manager Process Engineering CUSS' },
+  { name: 'Kabelo Machika', role: 'Senior Manager Electrical and Instrumentation' },
 ];
